@@ -1,0 +1,12 @@
+// ============================================================================
+// DashCast 签名与标识符配置（在 Xcode 27 电脑上只需按你的证书修改下面 3 行）
+// ============================================================================
+
+// 1. 你的 Apple Developer Team ID（例如 ABCDE12345；也可直接在 Xcode Signing 中点选）
+DEVELOPMENT_TEAM =
+
+// 2. 主应用 Bundle Identifier（必须与你获批 CarPlay 权限的 App ID 完全一致！）
+APP_BUNDLE_IDENTIFIER = com.car.dashcast
+
+// 3. App Group 标识符（主 App 与 ReplayKit 镜像扩展共用，用于本地 Unix Socket 传流）
+APP_GROUP_IDENTIFIER = group.com.car.dashcast

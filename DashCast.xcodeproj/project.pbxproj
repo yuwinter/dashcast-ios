@@ -1,0 +1,705 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		034576CD47CEE10E4C4ED5DB /* DashCastCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2F438EC418252CD043B1D65F /* DashCastCore */; };
+		08824706632DBAC4E6753366 /* YangshipinWebBridge.js in Resources */ = {isa = PBXBuildFile; fileRef = B6088CB59FAA0E5B4DD78555 /* YangshipinWebBridge.js */; };
+		0B56E26089ACE1C9772D09F7 /* BrowserTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09A647802A46DC50FE23F7F5 /* BrowserTabView.swift */; };
+		1619CE5EB7379E4F62667355 /* DashCastCore in Frameworks */ = {isa = PBXBuildFile; productRef = 533134475BAF0353A91CF8A5 /* DashCastCore */; };
+		174327EDBD1122FAA34336BD /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A636AAD24C0B2B903750057 /* CoreMedia.framework */; };
+		1C171D1ADF02B7C8D8BB5AD2 /* TopBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D99816C8FE9AFABB9CB9586 /* TopBarView.swift */; };
+		1FE142F0F38016D46834E599 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D6023BFCA5FB5B9A324138D /* Metal.framework */; };
+		3029F2C4FAAE37A66683A9FF /* ReplayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 82639023D69E0F063EF5DE3D /* ReplayKit.framework */; };
+		35DFB67FF1C70F9F8FD8F16E /* TVPlaybackEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F56B32C1A9D345BAA918CE46 /* TVPlaybackEngine.swift */; };
+		3B421927B09B81C4469284C6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B64DBC9764230FE836BD5FB /* SettingsView.swift */; };
+		3C5CCCE832F65E1C52E3FD40 /* DashCastBroadcastExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DFDA9F1F9F13D84EB795BB56 /* DashCastBroadcastExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		4375F236EAD46B33DA8DCDC0 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E59E008C6B13749D330DBB1 /* AppModel.swift */; };
+		48F5597741937151F68F9F91 /* CarPlayMetalVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7385DB9559BB091A786B839A /* CarPlayMetalVideoView.swift */; };
+		4BA0AE19472CCFE76D6C87BF /* BrowserCastEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B454D2FBAF797E293FFFC8E8 /* BrowserCastEngine.swift */; };
+		4EE1A8AB2FBC348C89A80914 /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 351C91DEBA13DC031563B02E /* VideoToolbox.framework */; };
+		51B6AD1468CB4E079669D698 /* DashCastTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4452C4E826106CDDE0C57C68 /* DashCastTheme.swift */; };
+		64A91E20D6AF0CDBD90636F4 /* TVTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CCEEF53218B19F3F465CDDE /* TVTabView.swift */; };
+		65FF937A9C573576C82CDC7F /* DashCastApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B640CED9C1D742275DCFEAD2 /* DashCastApp.swift */; };
+		6DF0C93122FE562482BFFC55 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B67A9D65BEE1995A0C37667F /* Assets.xcassets */; };
+		74AC1B2D39F9D43FF4EB709F /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7A6894FC41914958AFDDE0D6 /* AVFoundation.framework */; };
+		83B060A30EBD9A38EBEA1C4E /* MirrorReceiverEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D632C7883E08A1A366E35E81 /* MirrorReceiverEngine.swift */; };
+		84F4E05B85B5013011F6C79C /* CarPlay.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 33B55AB7FEF9EA994288A095 /* CarPlay.framework */; };
+		8709AD0E303767BCB8487393 /* FloatingTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC1D4B68D7AEEA2D4B338B89 /* FloatingTabBar.swift */; };
+		8E699303FFA23C14C4CB251B /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 351C91DEBA13DC031563B02E /* VideoToolbox.framework */; };
+		9399BE0D0B4755281A49B60F /* CarPlayPreviewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227AD25074578A5BDAA3D884 /* CarPlayPreviewSheet.swift */; };
+		944EFD536A35AA08914B87CD /* ReplayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 82639023D69E0F063EF5DE3D /* ReplayKit.framework */; };
+		ACE857634F90A2FA4A47D26A /* CarPlayStatusCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C722C9788A9A1E16C6138DD /* CarPlayStatusCard.swift */; };
+		B6AD5C9B828595B982A39397 /* H264HardwareEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C22231B5F151F561BB56A9B /* H264HardwareEncoder.swift */; };
+		B6C5F4764F97A84666450EE8 /* CoreVideo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62F1C54C489E17245FFD298F /* CoreVideo.framework */; };
+		C322EBBB64427CF5AFA24B0D /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7644EDF5C8576F29815DC32E /* CarPlaySceneDelegate.swift */; };
+		C6725DA207BDFEFDBFB7A121 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C14066CD07288ACFA704419F /* MetalKit.framework */; };
+		CAEA97FEA8BD34C4B216D640 /* MirrorTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 617E07B252C4BB782B3DCBE9 /* MirrorTabView.swift */; };
+		D2CB3F96D49A97CA0BAD92D4 /* CarPlayCanvasViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9509DEFB4BD33C8B94F041 /* CarPlayCanvasViewController.swift */; };
+		D4DDE452FF56095D126B9C7E /* game2048.html in Resources */ = {isa = PBXBuildFile; fileRef = 45C56BD6687A6DD74C076A49 /* game2048.html */; };
+		DC83571133C246CEC155A82A /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A560F3C50407EA0DDA6BB2C3 /* WebKit.framework */; };
+		E527080D26CB707D9B649604 /* SampleHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B9066846CD7020CD6C45CF8 /* SampleHandler.swift */; };
+		FF47E3847ED9F37909C26046 /* BackgroundKeepAliveManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BF65D7D106B7A073781BD05 /* BackgroundKeepAliveManager.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2BA8F47BE0305FCE511F616A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F8B35EF14E94F4E968E06493 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 81CF2EBA0F57C5077F5403D8;
+			remoteInfo = DashCastBroadcastExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B0CCB88187D19ECF0A83469B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				3C5CCCE832F65E1C52E3FD40 /* DashCastBroadcastExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		00F8229DAD5E36941BA5E63D /* DashCast.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DashCast.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		09A647802A46DC50FE23F7F5 /* BrowserTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserTabView.swift; sourceTree = "<group>"; };
+		0B64DBC9764230FE836BD5FB /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		0D211C4915B36AC85E093134 /* DashCastCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DashCastCore; path = Packages/DashCastCore; sourceTree = SOURCE_ROOT; };
+		1A636AAD24C0B2B903750057 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
+		227AD25074578A5BDAA3D884 /* CarPlayPreviewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayPreviewSheet.swift; sourceTree = "<group>"; };
+		2C22231B5F151F561BB56A9B /* H264HardwareEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = H264HardwareEncoder.swift; sourceTree = "<group>"; };
+		2D99816C8FE9AFABB9CB9586 /* TopBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopBarView.swift; sourceTree = "<group>"; };
+		33B55AB7FEF9EA994288A095 /* CarPlay.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CarPlay.framework; path = System/Library/Frameworks/CarPlay.framework; sourceTree = SDKROOT; };
+		351C91DEBA13DC031563B02E /* VideoToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = VideoToolbox.framework; path = System/Library/Frameworks/VideoToolbox.framework; sourceTree = SDKROOT; };
+		3D6023BFCA5FB5B9A324138D /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		4452C4E826106CDDE0C57C68 /* DashCastTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashCastTheme.swift; sourceTree = "<group>"; };
+		45C56BD6687A6DD74C076A49 /* game2048.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = game2048.html; sourceTree = "<group>"; };
+		4C722C9788A9A1E16C6138DD /* CarPlayStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayStatusCard.swift; sourceTree = "<group>"; };
+		5E59E008C6B13749D330DBB1 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		617E07B252C4BB782B3DCBE9 /* MirrorTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorTabView.swift; sourceTree = "<group>"; };
+		62F1C54C489E17245FFD298F /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
+		6CCEEF53218B19F3F465CDDE /* TVTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVTabView.swift; sourceTree = "<group>"; };
+		7385DB9559BB091A786B839A /* CarPlayMetalVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayMetalVideoView.swift; sourceTree = "<group>"; };
+		7644EDF5C8576F29815DC32E /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
+		7A6894FC41914958AFDDE0D6 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		82639023D69E0F063EF5DE3D /* ReplayKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ReplayKit.framework; path = System/Library/Frameworks/ReplayKit.framework; sourceTree = SDKROOT; };
+		8A9509DEFB4BD33C8B94F041 /* CarPlayCanvasViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayCanvasViewController.swift; sourceTree = "<group>"; };
+		8B9066846CD7020CD6C45CF8 /* SampleHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleHandler.swift; sourceTree = "<group>"; };
+		8BF65D7D106B7A073781BD05 /* BackgroundKeepAliveManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundKeepAliveManager.swift; sourceTree = "<group>"; };
+		A560F3C50407EA0DDA6BB2C3 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		B454D2FBAF797E293FFFC8E8 /* BrowserCastEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserCastEngine.swift; sourceTree = "<group>"; };
+		B6088CB59FAA0E5B4DD78555 /* YangshipinWebBridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = YangshipinWebBridge.js; sourceTree = "<group>"; };
+		B640CED9C1D742275DCFEAD2 /* DashCastApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashCastApp.swift; sourceTree = "<group>"; };
+		B67A9D65BEE1995A0C37667F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C14066CD07288ACFA704419F /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		D632C7883E08A1A366E35E81 /* MirrorReceiverEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorReceiverEngine.swift; sourceTree = "<group>"; };
+		DC1D4B68D7AEEA2D4B338B89 /* FloatingTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingTabBar.swift; sourceTree = "<group>"; };
+		DFDA9F1F9F13D84EB795BB56 /* DashCastBroadcastExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DashCastBroadcastExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F56B32C1A9D345BAA918CE46 /* TVPlaybackEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVPlaybackEngine.swift; sourceTree = "<group>"; };
+		"TEMP_E4099C48-655B-4789-BAC2-75E1F5D6E25E" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		417A4F9456ED164457B706A7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1619CE5EB7379E4F62667355 /* DashCastCore in Frameworks */,
+				84F4E05B85B5013011F6C79C /* CarPlay.framework in Frameworks */,
+				1FE142F0F38016D46834E599 /* Metal.framework in Frameworks */,
+				C6725DA207BDFEFDBFB7A121 /* MetalKit.framework in Frameworks */,
+				8E699303FFA23C14C4CB251B /* VideoToolbox.framework in Frameworks */,
+				944EFD536A35AA08914B87CD /* ReplayKit.framework in Frameworks */,
+				DC83571133C246CEC155A82A /* WebKit.framework in Frameworks */,
+				74AC1B2D39F9D43FF4EB709F /* AVFoundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC2C4088FE5A4F069387BA39 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				034576CD47CEE10E4C4ED5DB /* DashCastCore in Frameworks */,
+				3029F2C4FAAE37A66683A9FF /* ReplayKit.framework in Frameworks */,
+				4EE1A8AB2FBC348C89A80914 /* VideoToolbox.framework in Frameworks */,
+				174327EDBD1122FAA34336BD /* CoreMedia.framework in Frameworks */,
+				B6C5F4764F97A84666450EE8 /* CoreVideo.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1CEE63877823EC58BE587F03 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				8B4B0F5A26F05AE329E986A7 /* Components */,
+				977D96D119515D2F59B266A8 /* Settings */,
+				C47CD5D849AA14FA1EBB0DD4 /* Tabs */,
+				70D75803143A5C70182E1028 /* Theme */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		203F1C359B30438841AAF7D1 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				2C22231B5F151F561BB56A9B /* H264HardwareEncoder.swift */,
+				8B9066846CD7020CD6C45CF8 /* SampleHandler.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		4996A33B732B025D4615F9AB /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				7A6894FC41914958AFDDE0D6 /* AVFoundation.framework */,
+				33B55AB7FEF9EA994288A095 /* CarPlay.framework */,
+				1A636AAD24C0B2B903750057 /* CoreMedia.framework */,
+				62F1C54C489E17245FFD298F /* CoreVideo.framework */,
+				3D6023BFCA5FB5B9A324138D /* Metal.framework */,
+				C14066CD07288ACFA704419F /* MetalKit.framework */,
+				82639023D69E0F063EF5DE3D /* ReplayKit.framework */,
+				351C91DEBA13DC031563B02E /* VideoToolbox.framework */,
+				A560F3C50407EA0DDA6BB2C3 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		58CF0440066A70BD199F26F7 /* BroadcastExtension */ = {
+			isa = PBXGroup;
+			children = (
+				203F1C359B30438841AAF7D1 /* Sources */,
+			);
+			path = BroadcastExtension;
+			sourceTree = "<group>";
+		};
+		5E458CA4AEC75A4FA4827834 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				FE9F9782F3510DA07D071C96 /* Resources */,
+				E96CE269F1C46D23F1E3C34D /* Sources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		70D75803143A5C70182E1028 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				4452C4E826106CDDE0C57C68 /* DashCastTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		88FA8D4BD0034B909BBAE002 /* CarPlay */ = {
+			isa = PBXGroup;
+			children = (
+				8A9509DEFB4BD33C8B94F041 /* CarPlayCanvasViewController.swift */,
+				7385DB9559BB091A786B839A /* CarPlayMetalVideoView.swift */,
+				7644EDF5C8576F29815DC32E /* CarPlaySceneDelegate.swift */,
+			);
+			path = CarPlay;
+			sourceTree = "<group>";
+		};
+		8B4B0F5A26F05AE329E986A7 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				227AD25074578A5BDAA3D884 /* CarPlayPreviewSheet.swift */,
+				4C722C9788A9A1E16C6138DD /* CarPlayStatusCard.swift */,
+				DC1D4B68D7AEEA2D4B338B89 /* FloatingTabBar.swift */,
+				2D99816C8FE9AFABB9CB9586 /* TopBarView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		977D96D119515D2F59B266A8 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				0B64DBC9764230FE836BD5FB /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		A5E68758CE0C112EA0A2BF97 /* Engines */ = {
+			isa = PBXGroup;
+			children = (
+				8BF65D7D106B7A073781BD05 /* BackgroundKeepAliveManager.swift */,
+				B454D2FBAF797E293FFFC8E8 /* BrowserCastEngine.swift */,
+				D632C7883E08A1A366E35E81 /* MirrorReceiverEngine.swift */,
+				F56B32C1A9D345BAA918CE46 /* TVPlaybackEngine.swift */,
+			);
+			path = Engines;
+			sourceTree = "<group>";
+		};
+		C47CD5D849AA14FA1EBB0DD4 /* Tabs */ = {
+			isa = PBXGroup;
+			children = (
+				09A647802A46DC50FE23F7F5 /* BrowserTabView.swift */,
+				617E07B252C4BB782B3DCBE9 /* MirrorTabView.swift */,
+				6CCEEF53218B19F3F465CDDE /* TVTabView.swift */,
+			);
+			path = Tabs;
+			sourceTree = "<group>";
+		};
+		D200E9E895616B8A93187EAC = {
+			isa = PBXGroup;
+			children = (
+				5E458CA4AEC75A4FA4827834 /* App */,
+				58CF0440066A70BD199F26F7 /* BroadcastExtension */,
+				D515298CEE01A15432BE853A /* Packages */,
+				4996A33B732B025D4615F9AB /* Frameworks */,
+				F8E93A6295CED5899B981D1C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D515298CEE01A15432BE853A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				0D211C4915B36AC85E093134 /* DashCastCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		E96CE269F1C46D23F1E3C34D /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				5E59E008C6B13749D330DBB1 /* AppModel.swift */,
+				B640CED9C1D742275DCFEAD2 /* DashCastApp.swift */,
+				88FA8D4BD0034B909BBAE002 /* CarPlay */,
+				A5E68758CE0C112EA0A2BF97 /* Engines */,
+				1CEE63877823EC58BE587F03 /* UI */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		F8E93A6295CED5899B981D1C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				00F8229DAD5E36941BA5E63D /* DashCast.app */,
+				DFDA9F1F9F13D84EB795BB56 /* DashCastBroadcastExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FE9F9782F3510DA07D071C96 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B67A9D65BEE1995A0C37667F /* Assets.xcassets */,
+				45C56BD6687A6DD74C076A49 /* game2048.html */,
+				B6088CB59FAA0E5B4DD78555 /* YangshipinWebBridge.js */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		"TEMP_66D75768-17B1-4C10-8C0D-04B7852B0FD3" /* DashCast */ = {
+			isa = PBXGroup;
+			children = (
+				"TEMP_E4099C48-655B-4789-BAC2-75E1F5D6E25E" /* Config.xcconfig */,
+			);
+			path = DashCast;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7C4DD997C1A1D98510C23528 /* DashCast */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3F737419C5D95055F22F00B1 /* Build configuration list for PBXNativeTarget "DashCast" */;
+			buildPhases = (
+				ED2E8146B926BDC2F673DFB5 /* Sources */,
+				B8E9ED26A9D76EE61CF86830 /* Resources */,
+				417A4F9456ED164457B706A7 /* Frameworks */,
+				B0CCB88187D19ECF0A83469B /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				418F5A42E48A28670F902DE6 /* PBXTargetDependency */,
+			);
+			name = DashCast;
+			packageProductDependencies = (
+				533134475BAF0353A91CF8A5 /* DashCastCore */,
+			);
+			productName = DashCast;
+			productReference = 00F8229DAD5E36941BA5E63D /* DashCast.app */;
+			productType = "com.apple.product-type.application";
+		};
+		81CF2EBA0F57C5077F5403D8 /* DashCastBroadcastExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB21C1EB427D4D3FDDE17E98 /* Build configuration list for PBXNativeTarget "DashCastBroadcastExtension" */;
+			buildPhases = (
+				7F396952B6387E4411841219 /* Sources */,
+				BC2C4088FE5A4F069387BA39 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DashCastBroadcastExtension;
+			packageProductDependencies = (
+				2F438EC418252CD043B1D65F /* DashCastCore */,
+			);
+			productName = DashCastBroadcastExtension;
+			productReference = DFDA9F1F9F13D84EB795BB56 /* DashCastBroadcastExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F8B35EF14E94F4E968E06493 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					7C4DD997C1A1D98510C23528 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					81CF2EBA0F57C5077F5403D8 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 431639A2E06FFC8003F6A66F /* Build configuration list for PBXProject "DashCast" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D200E9E895616B8A93187EAC;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				07B06E292A19698AC2F2244D /* XCLocalSwiftPackageReference "Packages/DashCastCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F8E93A6295CED5899B981D1C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7C4DD997C1A1D98510C23528 /* DashCast */,
+				81CF2EBA0F57C5077F5403D8 /* DashCastBroadcastExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B8E9ED26A9D76EE61CF86830 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6DF0C93122FE562482BFFC55 /* Assets.xcassets in Resources */,
+				08824706632DBAC4E6753366 /* YangshipinWebBridge.js in Resources */,
+				D4DDE452FF56095D126B9C7E /* game2048.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7F396952B6387E4411841219 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B6AD5C9B828595B982A39397 /* H264HardwareEncoder.swift in Sources */,
+				E527080D26CB707D9B649604 /* SampleHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ED2E8146B926BDC2F673DFB5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4375F236EAD46B33DA8DCDC0 /* AppModel.swift in Sources */,
+				FF47E3847ED9F37909C26046 /* BackgroundKeepAliveManager.swift in Sources */,
+				4BA0AE19472CCFE76D6C87BF /* BrowserCastEngine.swift in Sources */,
+				0B56E26089ACE1C9772D09F7 /* BrowserTabView.swift in Sources */,
+				D2CB3F96D49A97CA0BAD92D4 /* CarPlayCanvasViewController.swift in Sources */,
+				48F5597741937151F68F9F91 /* CarPlayMetalVideoView.swift in Sources */,
+				9399BE0D0B4755281A49B60F /* CarPlayPreviewSheet.swift in Sources */,
+				C322EBBB64427CF5AFA24B0D /* CarPlaySceneDelegate.swift in Sources */,
+				ACE857634F90A2FA4A47D26A /* CarPlayStatusCard.swift in Sources */,
+				65FF937A9C573576C82CDC7F /* DashCastApp.swift in Sources */,
+				51B6AD1468CB4E079669D698 /* DashCastTheme.swift in Sources */,
+				8709AD0E303767BCB8487393 /* FloatingTabBar.swift in Sources */,
+				83B060A30EBD9A38EBEA1C4E /* MirrorReceiverEngine.swift in Sources */,
+				CAEA97FEA8BD34C4B216D640 /* MirrorTabView.swift in Sources */,
+				3B421927B09B81C4469284C6 /* SettingsView.swift in Sources */,
+				35DFB67FF1C70F9F8FD8F16E /* TVPlaybackEngine.swift in Sources */,
+				64A91E20D6AF0CDBD90636F4 /* TVTabView.swift in Sources */,
+				1C171D1ADF02B7C8D8BB5AD2 /* TopBarView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		418F5A42E48A28670F902DE6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 81CF2EBA0F57C5077F5403D8 /* DashCastBroadcastExtension */;
+			targetProxy = 2BA8F47BE0305FCE511F616A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2372CF4AAE56515788702D89 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = BroadcastExtension/DashCastBroadcastExtension.entitlements;
+				INFOPLIST_FILE = BroadcastExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).BroadcastExtension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		34B4F64602E399897A79B3D1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = BroadcastExtension/DashCastBroadcastExtension.entitlements;
+				INFOPLIST_FILE = BroadcastExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER).BroadcastExtension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		42D89935198E9048F379A575 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_E4099C48-655B-4789-BAC2-75E1F5D6E25E" /* Config.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = targeted;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		76C2029EBED8683FA581FAE9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_E4099C48-655B-4789-BAC2-75E1F5D6E25E" /* Config.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = targeted;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9E853FEDA768DB0E35751CA8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/DashCast.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E6006ADC8DC86675E7E7AED1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/DashCast.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3F737419C5D95055F22F00B1 /* Build configuration list for PBXNativeTarget "DashCast" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E6006ADC8DC86675E7E7AED1 /* Debug */,
+				9E853FEDA768DB0E35751CA8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		431639A2E06FFC8003F6A66F /* Build configuration list for PBXProject "DashCast" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				42D89935198E9048F379A575 /* Debug */,
+				76C2029EBED8683FA581FAE9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BB21C1EB427D4D3FDDE17E98 /* Build configuration list for PBXNativeTarget "DashCastBroadcastExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2372CF4AAE56515788702D89 /* Debug */,
+				34B4F64602E399897A79B3D1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		07B06E292A19698AC2F2244D /* XCLocalSwiftPackageReference "Packages/DashCastCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DashCastCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2F438EC418252CD043B1D65F /* DashCastCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DashCastCore;
+		};
+		533134475BAF0353A91CF8A5 /* DashCastCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DashCastCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F8B35EF14E94F4E968E06493 /* Project object */;
+}
