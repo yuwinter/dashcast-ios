@@ -170,11 +170,13 @@ struct RootContentView: View {
         switch model.sessionState.activeTab {
         case .tv:
             TVTabView(model: model)
+        case .video:
+            VideoTabView(model: model)
         case .browser:
             BrowserTabView(model: model)
         case .mirror:
             MirrorTabView(model: model)
-        case .video, .photos:
+        case .photos:
             // 预留扩展位占位
             EmptyView()
         }

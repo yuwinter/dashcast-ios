@@ -63,8 +63,8 @@ struct SessionCoordinatorTests {
         #expect(coordinator.state.projectionMode == .browser(urlString: "https://v.qq.com", title: "腾讯视频"))
         #expect(changeCount >= 5)
 
-        // 精简 3 Tab 与预留 2 Tab 检查
-        #expect(DashCastTab.primaryTabs == [.tv, .browser, .mirror])
-        #expect(DashCastTab.reservedTabs == [.video, .photos])
+        // 主导航 4 Tab 与预留 1 Tab 检查
+        #expect(DashCastTab.primaryTabs == [.tv, .video, .browser, .mirror])
+        #expect(DashCastTab.reservedTabs == [.photos])
     }
 }

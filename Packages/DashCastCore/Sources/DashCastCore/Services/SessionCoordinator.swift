@@ -55,6 +55,14 @@ public final class SessionCoordinator: @unchecked Sendable {
         state.isTVPlaying = isPlaying
     }
 
+    public func startMedia(title: String, sourceLabel: String) {
+        state.isTVPlaying = false
+        if state.projectionMode == .mirror {
+            state.mirrorTelemetry.isBroadcasting = false
+        }
+        state.projectionMode = .media(title: title, sourceLabel: sourceLabel)
+    }
+
     public func startBrowser(urlString: String, title: String) {
         state.isTVPlaying = false
         state.projectionMode = .browser(urlString: urlString, title: title)

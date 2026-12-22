@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreVideo
 import DashCastCore
 import Foundation
@@ -17,23 +18,48 @@ public final class AppModel {
     public let settingsStore: SettingsStore
     public let channelStore: ChannelCatalogStore
     public let bookmarkStore: BrowserBookmarkStore
+    public let localMediaStore: LocalMediaStore
+    public let webdavStore: WebDAVServerStore
     public let coordinator: SessionCoordinator
 
     public let tvEngine: TVPlaybackEngine
+    public let mediaEngine: MediaPlaybackEngine
     public let browserEngine: BrowserCastEngine
     public let mirrorReceiver: MirrorReceiverEngine
+    public let dlnaServer: DLNADMRServer
     public let keepAliveManager: BackgroundKeepAliveManager
 
-    // 可观测视图状态
+    // 全局设置与会话状态
     public var settings: DashCastSettings
     public var sessionState: DashCastSessionState
+
+    // 电视状态
     public var tvSourceMode: TVSourceMode
     public var yangshipinChannels: [TVChannel]
     public var m3uChannels: [TVChannel]
     public var m3uSubscriptions: [M3USourceSubscription]
     public var currentTVChannel: TVChannel?
     public var favoriteChannelIDs: Set<String>
+    public var channelProbeResults: [String: ChannelProbeResult] = [:]
+    public var isProbingM3U: Bool = false
+    public var probeProgressText: String = ""
 
+    // 视频 / WebDAV / DLNA 状态
+    public var videoLibraryMode: VideoLibraryMode = .local
+    public var localVideos: [LocalVideoItem]
+    public var webdavServers: [WebDAVServerConfig]
+    public var mediaIsPlaying: Bool = false
+    public var mediaTitle: String = ""
+    public var mediaSourceLabel: String = ""
+    public var mediaStatusMessage: String = ""
+    public var mediaPositionSeconds: Double = 0
+    public var mediaDurationSeconds: Double = 0
+    public var mediaPlaybackRate: Float = 1.0
+    public var dlnaIsRunning: Bool = false
+    public var dlnaServerAddress: String = "未启动"
+    public var dlnaLastReceivedURL: String = ""
+
+    // 浏览器状态
     public var browserSites: [BrowserSite]
     public var lastBrowserURLString: String
     public var browserPageTitle: String = "腾讯视频"
@@ -41,20 +67,19 @@ public final class AppModel {
     public var browserCanGoBack: Bool = false
     public var browserCanGoForward: Bool = false
 
+    // 弹窗与诊断状态
     public var showSettingsSheet: Bool = false
     public var showCarPlayPreviewSheet: Bool = false
     public var showBrowserRemoteSheet: Bool = false
-
     public var mirrorListenerStatus: String = "未启动"
 
     private weak var carPlayCanvas: CarPlayCanvasViewController?
     private weak var previewCanvas: CarPlayCanvasViewController?
     private var onCarPlayProjectionChanged: ((CarPlayProjectionMode) -> Void)?
-
-    /// 离屏隐藏容器，确保帧捕模式下 WKWebView 始终挂载在有效 UIWindow 中从而正常出图
     private weak var hiddenWebContainer: UIView?
-    /// 手机端浏览器遥控弹窗的交互宿主（打开弹窗时允许手指直接点网页选视频，同时实时帧捕推给车机）
     private weak var interactiveBrowserHost: UIView?
+    private var speedTestTask: Task<Void, Never>?
+    private var lastSavedProgressTimestamp: CFAbsoluteTime = 0
 
     private init() {
         let info = Bundle.main.infoDictionary
@@ -70,11 +95,15 @@ public final class AppModel {
         self.settingsStore = SettingsStore(defaults: sharedDefaults)
         self.channelStore = ChannelCatalogStore(defaults: sharedDefaults)
         self.bookmarkStore = BrowserBookmarkStore(defaults: sharedDefaults)
+        self.localMediaStore = LocalMediaStore(defaults: sharedDefaults)
+        self.webdavStore = WebDAVServerStore(defaults: sharedDefaults)
         self.coordinator = SessionCoordinator()
 
         self.tvEngine = TVPlaybackEngine()
+        self.mediaEngine = MediaPlaybackEngine()
         self.browserEngine = BrowserCastEngine()
         self.mirrorReceiver = MirrorReceiverEngine(appGroupIdentifier: groupID)
+        self.dlnaServer = DLNADMRServer(deviceName: settingsStore.settings.deviceName)
         self.keepAliveManager = BackgroundKeepAliveManager()
 
         self.settings = settingsStore.settings
@@ -85,6 +114,8 @@ public final class AppModel {
         self.m3uSubscriptions = channelStore.subscriptions
         self.currentTVChannel = channelStore.currentChannel
         self.favoriteChannelIDs = channelStore.favoriteChannelIDs
+        self.localVideos = localMediaStore.items
+        self.webdavServers = webdavStore.servers
         self.browserSites = bookmarkStore.allSites
         self.lastBrowserURLString = settingsStore.settings.restoreLastBrowserPage
             ? bookmarkStore.lastURLString
@@ -98,6 +129,10 @@ public final class AppModel {
             self.mirrorListenerStatus = "127.0.0.1:\(mirrorReceiver.activePort)"
         } catch {
             self.mirrorListenerStatus = "启动失败: \(error)"
+        }
+
+        if settings.dlnaEnabled {
+            startDLNAServer()
         }
     }
 
@@ -153,6 +188,16 @@ public final class AppModel {
         coordinator.selectTab(tab)
     }
 
+    public var visibleM3UChannels: [TVChannel] {
+        guard settings.hideDeadM3UChannels else { return m3uChannels }
+        return m3uChannels.filter { ch in
+            if let probe = channelProbeResults[ch.id] {
+                return probe.isReachable
+            }
+            return true
+        }
+    }
+
     public func selectTVSourceMode(_ mode: TVSourceMode) {
         channelStore.setMode(mode)
         refreshCatalogSnapshots()
@@ -171,6 +216,7 @@ public final class AppModel {
             coordinator.updateTVStatus("当前分类暂无频道，请先导入直播源", isPlaying: false)
             return
         }
+        mediaEngine.stop()
         browserEngine.stopProjecting()
         keepAliveManager.stop()
         coordinator.startTV(channel: channel)
@@ -216,6 +262,46 @@ public final class AppModel {
         refreshCatalogSnapshots()
     }
 
+    public func startM3USpeedTest() {
+        guard !isProbingM3U, !m3uChannels.isEmpty else { return }
+        let targets = m3uChannels
+        isProbingM3U = true
+        channelProbeResults = [:]
+        probeProgressText = "测速中 0/\(targets.count)..."
+
+        speedTestTask?.cancel()
+        speedTestTask = Task { [weak self] in
+            guard let strongSelf = self else { return }
+            let results = await ChannelSpeedTester.probeAll(
+                channels: targets,
+                maxConcurrency: 6,
+                timeoutSeconds: 4.0
+            ) { result, done, total in
+                Task { @MainActor [weak strongSelf] in
+                    guard let strongSelf else { return }
+                    strongSelf.channelProbeResults[result.channelID] = result
+                    strongSelf.probeProgressText = "测速中 \(done)/\(total)..."
+                }
+            }
+
+            await MainActor.run { [weak strongSelf] in
+                guard let strongSelf else { return }
+                strongSelf.channelProbeResults = results
+                strongSelf.isProbingM3U = false
+                let alive = results.values.filter(\.isReachable).count
+                let dead = results.count - alive
+                strongSelf.probeProgressText = "可用 \(alive) 个 · 失效 \(dead) 个"
+            }
+        }
+    }
+
+    public func cancelM3USpeedTest() {
+        speedTestTask?.cancel()
+        speedTestTask = nil
+        isProbingM3U = false
+        probeProgressText = ""
+    }
+
     public func importM3UText(
         _ content: String,
         sourceName: String,
@@ -235,6 +321,8 @@ public final class AppModel {
             referer: referer
         )
         channelStore.setMode(.m3u)
+        channelProbeResults = [:]
+        probeProgressText = ""
         refreshCatalogSnapshots()
         return result.channels.count
     }
@@ -275,6 +363,8 @@ public final class AppModel {
 
     public func clearM3UChannels() {
         channelStore.clearM3UChannels()
+        channelProbeResults = [:]
+        probeProgressText = ""
         refreshCatalogSnapshots()
     }
 
@@ -288,10 +378,167 @@ public final class AppModel {
         refreshCatalogSnapshots()
     }
 
+    // MARK: - Local Video, WebDAV & DLNA Actions
+
+    public func importLocalVideo(from sourceURL: URL, suggestedTitle: String? = nil) async throws -> LocalVideoItem {
+        let accessed = sourceURL.startAccessingSecurityScopedResource()
+        defer { if accessed { sourceURL.stopAccessingSecurityScopedResource() } }
+
+        let ext = sourceURL.pathExtension.isEmpty ? "mp4" : sourceURL.pathExtension
+        let id = UUID().uuidString
+        let destFileName = "\(id).\(ext)"
+        let destURL = LocalMediaStore.mediaDirectoryURL().appendingPathComponent(destFileName)
+
+        if FileManager.default.fileExists(atPath: destURL.path) {
+            try FileManager.default.removeItem(at: destURL)
+        }
+        try FileManager.default.copyItem(at: sourceURL, to: destURL)
+
+        let attrs = try? FileManager.default.attributesOfItem(atPath: destURL.path)
+        let size = (attrs?[.size] as? NSNumber)?.int64Value ?? 0
+
+        let asset = AVURLAsset(url: destURL)
+        let cmDuration = (try? await asset.load(.duration)) ?? .zero
+        let durationSeconds = cmDuration.seconds.isFinite ? max(0, cmDuration.seconds) : 0
+
+        let rawTitle = (suggestedTitle?.isEmpty == false)
+            ? suggestedTitle!
+            : sourceURL.deletingPathExtension().lastPathComponent
+
+        let item = LocalVideoItem(
+            id: id,
+            title: rawTitle.isEmpty ? "本地视频" : rawTitle,
+            fileName: destFileName,
+            fileSizeBytes: size,
+            durationSeconds: durationSeconds
+        )
+        localMediaStore.addItem(item)
+        localVideos = localMediaStore.items
+        return item
+    }
+
+    public func removeLocalVideo(id: String) {
+        if mediaEngine.currentMediaKey == id {
+            mediaEngine.stop()
+            coordinator.returnToStandby()
+            syncAllCanvases()
+        }
+        localMediaStore.removeItem(id: id, deleteFile: true)
+        localVideos = localMediaStore.items
+    }
+
+    public func playLocalVideo(_ item: LocalVideoItem) {
+        let fileURL = LocalMediaStore.fileURL(for: item)
+        let resume = localMediaStore.resumePosition(for: item.id)
+        startMediaPlayback(
+            url: fileURL,
+            title: item.title,
+            sourceLabel: "本地视频",
+            mediaKey: item.id,
+            resumeSeconds: resume
+        )
+    }
+
+    public func upsertWebDAVServer(_ config: WebDAVServerConfig) {
+        webdavStore.upsert(config)
+        webdavServers = webdavStore.servers
+    }
+
+    public func removeWebDAVServer(id: String) {
+        webdavStore.remove(id: id)
+        webdavServers = webdavStore.servers
+    }
+
+    public func playWebDAVEntry(_ entry: WebDAVEntry, server: WebDAVServerConfig) {
+        var headers: [String: String] = [:]
+        if let auth = server.authorizationHeaderValue {
+            headers["Authorization"] = auth
+        }
+        let mediaKey = "webdav|\(entry.url.absoluteString)"
+        let resume = localMediaStore.resumePosition(for: mediaKey)
+        startMediaPlayback(
+            url: entry.url,
+            title: entry.name,
+            sourceLabel: "WebDAV · \(server.name)",
+            mediaKey: mediaKey,
+            resumeSeconds: resume,
+            httpHeaders: headers
+        )
+    }
+
+    public func playDLNAStream(urlString: String, title: String?) {
+        guard let url = URL(string: urlString) else { return }
+        let resolvedTitle = (title?.isEmpty == false) ? title! : (url.lastPathComponent.isEmpty ? "DLNA 投屏视频" : url.lastPathComponent)
+        dlnaLastReceivedURL = urlString
+        startMediaPlayback(
+            url: url,
+            title: resolvedTitle,
+            sourceLabel: "DLNA 投屏",
+            mediaKey: nil,
+            resumeSeconds: 0
+        )
+    }
+
+    private func startMediaPlayback(
+        url: URL,
+        title: String,
+        sourceLabel: String,
+        mediaKey: String?,
+        resumeSeconds: Double,
+        httpHeaders: [String: String] = [:]
+    ) {
+        tvEngine.stop()
+        browserEngine.stopProjecting()
+        keepAliveManager.stop()
+
+        mediaTitle = title
+        mediaSourceLabel = sourceLabel
+        mediaEngine.play(
+            url: url,
+            title: title,
+            sourceLabel: sourceLabel,
+            mediaKey: mediaKey,
+            resumeSeconds: resumeSeconds,
+            httpHeaders: httpHeaders
+        )
+        coordinator.startMedia(title: title, sourceLabel: sourceLabel)
+        syncAllCanvases()
+    }
+
+    public func toggleMediaPlayPause() {
+        mediaEngine.togglePlayPause()
+        mediaIsPlaying = mediaEngine.isPlaying
+        onCarPlayProjectionChanged?(sessionState.projectionMode)
+    }
+
+    public func setMediaPlaybackRate(_ rate: Float) {
+        mediaEngine.setPlaybackRate(rate)
+        mediaPlaybackRate = mediaEngine.playbackRate
+    }
+
+    public func startDLNAServer() {
+        do {
+            dlnaServer.updateDeviceName(settings.deviceName)
+            let port = try dlnaServer.start()
+            dlnaIsRunning = true
+            dlnaServerAddress = "\(dlnaServer.advertiseIP):\(port)"
+        } catch {
+            dlnaIsRunning = false
+            dlnaServerAddress = "启动失败"
+        }
+    }
+
+    public func stopDLNAServer() {
+        dlnaServer.stop()
+        dlnaIsRunning = false
+        dlnaServerAddress = "已关闭"
+    }
+
     // MARK: - Browser Actions
 
     public func openBrowserSite(_ site: BrowserSite, presentRemote: Bool = true) {
         tvEngine.stop()
+        mediaEngine.stop()
         keepAliveManager.stop()
         bookmarkStore.recordVisit(site.urlString)
         lastBrowserURLString = bookmarkStore.lastURLString
@@ -313,6 +560,7 @@ public final class AppModel {
     public func openBrowserURL(_ rawInput: String, presentRemote: Bool = true) {
         guard let normalized = URLNormalizer.normalize(rawInput) else { return }
         tvEngine.stop()
+        mediaEngine.stop()
         keepAliveManager.stop()
         bookmarkStore.recordVisit(normalized.absoluteString)
         lastBrowserURLString = bookmarkStore.lastURLString
@@ -357,12 +605,21 @@ public final class AppModel {
         bookmarkStore.clearHistory()
     }
 
-    // MARK: - Settings & Standby
+    // MARK: - Settings, Standby & Mirror Launch
 
     public func updateSettings(_ transform: (inout DashCastSettings) -> Void) {
+        let previousDLNA = settings.dlnaEnabled
+        let previousName = settings.deviceName
         settingsStore.update(transform)
         settings = settingsStore.settings
         applySettingsToEngines()
+
+        if settings.deviceName != previousName {
+            dlnaServer.updateDeviceName(settings.deviceName)
+        }
+        if settings.dlnaEnabled != previousDLNA {
+            if settings.dlnaEnabled { startDLNAServer() } else { stopDLNAServer() }
+        }
         syncAllCanvases()
     }
 
@@ -372,8 +629,13 @@ public final class AppModel {
         }
     }
 
-    /// 用户点击「开始镜像」唤起系统 ReplayKit 3-2-1 倒计时前预先开启后台保活，
-    /// 防止用户在 3 秒倒计时期间就切去其他 App 导致主进程在连接建立前被系统挂起。
+    public func cycleStandbyTheme() {
+        let all = StandbyTheme.allCases
+        let currentIdx = all.firstIndex(of: settings.standbyTheme) ?? 0
+        let next = all[(currentIdx + 1) % all.count]
+        updateSettings { $0.standbyTheme = next }
+    }
+
     public func prepareForMirroringLaunch() {
         if settings.keepAliveInBackgroundDuringMirror {
             keepAliveManager.start()
@@ -382,8 +644,11 @@ public final class AppModel {
 
     public func returnToStandby() {
         tvEngine.stop()
+        mediaEngine.stop()
         browserEngine.stopProjecting()
         keepAliveManager.stop()
+        mediaIsPlaying = false
+        dlnaServer.updateSnapshot { $0.transportState = "STOPPED" }
         coordinator.returnToStandby()
         syncAllCanvases()
     }
@@ -395,6 +660,8 @@ public final class AppModel {
         tvEngine.webProjectionMode = settings.webProjectionMode
         tvEngine.frameCaptureFPS = settings.frameCaptureFPS
         tvEngine.aspectFill = (settings.aspectMode == .aspectFill)
+
+        mediaEngine.audioVideoSyncOffsetSeconds = settings.audioVideoSyncOffsetSeconds
 
         browserEngine.userAgentMode = settings.defaultUserAgentMode
         browserEngine.projectionMode = settings.webProjectionMode
@@ -408,7 +675,6 @@ public final class AppModel {
         coordinator.onStateChange = { [weak self] newState in
             guard let self else { return }
             self.sessionState = newState
-            // 投屏进行中保持屏幕常亮，避免锁屏冻结离屏 WebView 导致车机画面定格
             UIApplication.shared.isIdleTimerDisabled = (newState.projectionMode != .standby)
             self.onCarPlayProjectionChanged?(newState.projectionMode)
         }
@@ -435,6 +701,64 @@ public final class AppModel {
             self.previewCanvas?.renderSnapshot(cgImage)
         }
 
+        mediaEngine.onPixelBufferFrame = { [weak self] buffer in
+            guard let self else { return }
+            if self.settings.videoRenderMode == .metalCompatible {
+                self.carPlayCanvas?.renderPixelBuffer(buffer, rotationDegrees: 0)
+                self.previewCanvas?.renderPixelBuffer(buffer, rotationDegrees: 0)
+            }
+        }
+
+        mediaEngine.onStatusMessage = { [weak self] msg in
+            self?.mediaStatusMessage = msg
+        }
+
+        mediaEngine.onProgressChanged = { [weak self] mediaKey, position, duration, playing in
+            guard let self else { return }
+            self.mediaPositionSeconds = position
+            self.mediaDurationSeconds = duration
+            self.mediaIsPlaying = playing
+
+            // 同步进度回 DLNA 服务端，确保推送端 App 进度条准确
+            self.dlnaServer.updateSnapshot {
+                $0.positionSeconds = position
+                $0.durationSeconds = duration
+                $0.transportState = playing ? "PLAYING" : "PAUSED_PLAYBACK"
+            }
+
+            // 每 2 秒自动落盘断点续播进度
+            if let mediaKey, duration > 5 {
+                let now = CFAbsoluteTimeGetCurrent()
+                if now - self.lastSavedProgressTimestamp >= 2.0 || !playing {
+                    self.lastSavedProgressTimestamp = now
+                    self.localMediaStore.saveProgress(mediaKey: mediaKey, positionSeconds: position, durationSeconds: duration)
+                    self.localMediaStore.updateDuration(itemID: mediaKey, durationSeconds: duration)
+                }
+            }
+        }
+
+        dlnaServer.onCommand = { [weak self] command in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                switch command {
+                case .loadURI(let urlString, let title):
+                    self.playDLNAStream(urlString: urlString, title: title)
+                case .play:
+                    self.mediaEngine.resume()
+                    self.mediaIsPlaying = self.mediaEngine.isPlaying
+                case .pause:
+                    self.mediaEngine.pause()
+                    self.mediaIsPlaying = false
+                case .stop:
+                    self.returnToStandby()
+                case .seek(let seconds):
+                    self.mediaEngine.seek(to: seconds)
+                case .setVolume(let percent):
+                    self.mediaEngine.setVolumePercent(percent)
+                }
+            }
+        }
+
         browserEngine.onSnapshotFrame = { [weak self] cgImage in
             guard let self else { return }
             self.carPlayCanvas?.renderSnapshot(cgImage)
@@ -457,6 +781,7 @@ public final class AppModel {
             Task { @MainActor in
                 guard let self else { return }
                 self.tvEngine.stop()
+                self.mediaEngine.stop()
                 self.browserEngine.stopProjecting()
                 if self.settings.keepAliveInBackgroundDuringMirror {
                     self.keepAliveManager.start()
@@ -482,7 +807,6 @@ public final class AppModel {
         }
 
         mirrorReceiver.onDecodedFrame = { [weak self] pixelBuffer, rotation in
-            // CVPixelBuffer 跨线程递送给主线程 Metal 画布
             nonisolated(unsafe) let frame = pixelBuffer
             Task { @MainActor in
                 guard let self, self.sessionState.projectionMode == .mirror else { return }
@@ -507,7 +831,8 @@ public final class AppModel {
         case .standby:
             target.showStandby(
                 deviceName: settings.deviceName,
-                subtitle: "在手机端选择「电视」「浏览器」或「手机镜像」开始投屏"
+                subtitle: "在手机端或车机顶栏选择「电视」「视频」「浏览器」「镜像」",
+                theme: settings.standbyTheme
             )
         case .tv:
             switch tvEngine.activeBackend {
@@ -525,7 +850,13 @@ public final class AppModel {
                     target.showMetalCanvas()
                 }
             case .idle:
-                target.showStandby(deviceName: settings.deviceName, subtitle: "正在准备电视频道...")
+                target.showStandby(deviceName: settings.deviceName, subtitle: "正在准备电视频道...", theme: settings.standbyTheme)
+            }
+        case .media:
+            if settings.videoRenderMode == .nativeLayer {
+                target.showNativePlayer(mediaEngine.player, aspectMode: settings.aspectMode)
+            } else {
+                target.showMetalCanvas()
             }
         case .browser:
             if settings.webProjectionMode == .directWebView, target === carPlayCanvas {

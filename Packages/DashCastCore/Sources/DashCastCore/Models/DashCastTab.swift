@@ -12,11 +12,11 @@ public enum DashCastTab: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var id: String { rawValue }
 
-    /// 精简 3 Tab 列表
-    public static let primaryTabs: [DashCastTab] = [.tv, .browser, .mirror]
+    /// 主导航 4 Tab 列表（激活「视频」Tab，集成 本地视频 / WebDAV / DLNA 投屏）
+    public static let primaryTabs: [DashCastTab] = [.tv, .video, .browser, .mirror]
 
     /// 预留扩展 Tab 列表
-    public static let reservedTabs: [DashCastTab] = [.video, .photos]
+    public static let reservedTabs: [DashCastTab] = [.photos]
 
     public var title: String {
         switch self {

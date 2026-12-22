@@ -23,10 +23,13 @@
 		4BA0AE19472CCFE76D6C87BF /* BrowserCastEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B454D2FBAF797E293FFFC8E8 /* BrowserCastEngine.swift */; };
 		4EE1A8AB2FBC348C89A80914 /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 351C91DEBA13DC031563B02E /* VideoToolbox.framework */; };
 		51B6AD1468CB4E079669D698 /* DashCastTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4452C4E826106CDDE0C57C68 /* DashCastTheme.swift */; };
+		51F008BDE42F9FCE856CBED9 /* PhotosUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 78770E863B0EF364B6476B3F /* PhotosUI.framework */; };
+		62044D9BFCEEE6E0677A1094 /* VideoTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63364D95ACEFD056FBCA2374 /* VideoTabView.swift */; };
 		64A91E20D6AF0CDBD90636F4 /* TVTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CCEEF53218B19F3F465CDDE /* TVTabView.swift */; };
 		65FF937A9C573576C82CDC7F /* DashCastApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B640CED9C1D742275DCFEAD2 /* DashCastApp.swift */; };
 		6DF0C93122FE562482BFFC55 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B67A9D65BEE1995A0C37667F /* Assets.xcassets */; };
 		74AC1B2D39F9D43FF4EB709F /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7A6894FC41914958AFDDE0D6 /* AVFoundation.framework */; };
+		7A718E030C6ED466684018CF /* MediaPlaybackEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A07B332AC075DA1914B508F /* MediaPlaybackEngine.swift */; };
 		83B060A30EBD9A38EBEA1C4E /* MirrorReceiverEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D632C7883E08A1A366E35E81 /* MirrorReceiverEngine.swift */; };
 		84F4E05B85B5013011F6C79C /* CarPlay.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 33B55AB7FEF9EA994288A095 /* CarPlay.framework */; };
 		8709AD0E303767BCB8487393 /* FloatingTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC1D4B68D7AEEA2D4B338B89 /* FloatingTabBar.swift */; };
@@ -85,12 +88,15 @@
 		4452C4E826106CDDE0C57C68 /* DashCastTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashCastTheme.swift; sourceTree = "<group>"; };
 		45C56BD6687A6DD74C076A49 /* game2048.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = game2048.html; sourceTree = "<group>"; };
 		4C722C9788A9A1E16C6138DD /* CarPlayStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayStatusCard.swift; sourceTree = "<group>"; };
+		5A07B332AC075DA1914B508F /* MediaPlaybackEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPlaybackEngine.swift; sourceTree = "<group>"; };
 		5E59E008C6B13749D330DBB1 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		617E07B252C4BB782B3DCBE9 /* MirrorTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorTabView.swift; sourceTree = "<group>"; };
 		62F1C54C489E17245FFD298F /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
+		63364D95ACEFD056FBCA2374 /* VideoTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoTabView.swift; sourceTree = "<group>"; };
 		6CCEEF53218B19F3F465CDDE /* TVTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVTabView.swift; sourceTree = "<group>"; };
 		7385DB9559BB091A786B839A /* CarPlayMetalVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayMetalVideoView.swift; sourceTree = "<group>"; };
 		7644EDF5C8576F29815DC32E /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
+		78770E863B0EF364B6476B3F /* PhotosUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PhotosUI.framework; path = System/Library/Frameworks/PhotosUI.framework; sourceTree = SDKROOT; };
 		7A6894FC41914958AFDDE0D6 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		82639023D69E0F063EF5DE3D /* ReplayKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ReplayKit.framework; path = System/Library/Frameworks/ReplayKit.framework; sourceTree = SDKROOT; };
 		8A9509DEFB4BD33C8B94F041 /* CarPlayCanvasViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayCanvasViewController.swift; sourceTree = "<group>"; };
@@ -106,7 +112,7 @@
 		DC1D4B68D7AEEA2D4B338B89 /* FloatingTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingTabBar.swift; sourceTree = "<group>"; };
 		DFDA9F1F9F13D84EB795BB56 /* DashCastBroadcastExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DashCastBroadcastExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F56B32C1A9D345BAA918CE46 /* TVPlaybackEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVPlaybackEngine.swift; sourceTree = "<group>"; };
-		"TEMP_E4099C48-655B-4789-BAC2-75E1F5D6E25E" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		"TEMP_EF0CB26D-4AEB-4ABA-9436-F4A405E0AFD4" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -122,6 +128,7 @@
 				944EFD536A35AA08914B87CD /* ReplayKit.framework in Frameworks */,
 				DC83571133C246CEC155A82A /* WebKit.framework in Frameworks */,
 				74AC1B2D39F9D43FF4EB709F /* AVFoundation.framework in Frameworks */,
+				51F008BDE42F9FCE856CBED9 /* PhotosUI.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -169,6 +176,7 @@
 				62F1C54C489E17245FFD298F /* CoreVideo.framework */,
 				3D6023BFCA5FB5B9A324138D /* Metal.framework */,
 				C14066CD07288ACFA704419F /* MetalKit.framework */,
+				78770E863B0EF364B6476B3F /* PhotosUI.framework */,
 				82639023D69E0F063EF5DE3D /* ReplayKit.framework */,
 				351C91DEBA13DC031563B02E /* VideoToolbox.framework */,
 				A560F3C50407EA0DDA6BB2C3 /* WebKit.framework */,
@@ -235,6 +243,7 @@
 			children = (
 				8BF65D7D106B7A073781BD05 /* BackgroundKeepAliveManager.swift */,
 				B454D2FBAF797E293FFFC8E8 /* BrowserCastEngine.swift */,
+				5A07B332AC075DA1914B508F /* MediaPlaybackEngine.swift */,
 				D632C7883E08A1A366E35E81 /* MirrorReceiverEngine.swift */,
 				F56B32C1A9D345BAA918CE46 /* TVPlaybackEngine.swift */,
 			);
@@ -247,6 +256,7 @@
 				09A647802A46DC50FE23F7F5 /* BrowserTabView.swift */,
 				617E07B252C4BB782B3DCBE9 /* MirrorTabView.swift */,
 				6CCEEF53218B19F3F465CDDE /* TVTabView.swift */,
+				63364D95ACEFD056FBCA2374 /* VideoTabView.swift */,
 			);
 			path = Tabs;
 			sourceTree = "<group>";
@@ -301,10 +311,10 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		"TEMP_66D75768-17B1-4C10-8C0D-04B7852B0FD3" /* DashCast */ = {
+		"TEMP_BB0A2FEA-8556-43E0-BED6-42454EC9CC5D" /* DashCast */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_E4099C48-655B-4789-BAC2-75E1F5D6E25E" /* Config.xcconfig */,
+				"TEMP_EF0CB26D-4AEB-4ABA-9436-F4A405E0AFD4" /* Config.xcconfig */,
 			);
 			path = DashCast;
 			sourceTree = "<group>";
@@ -434,12 +444,14 @@
 				65FF937A9C573576C82CDC7F /* DashCastApp.swift in Sources */,
 				51B6AD1468CB4E079669D698 /* DashCastTheme.swift in Sources */,
 				8709AD0E303767BCB8487393 /* FloatingTabBar.swift in Sources */,
+				7A718E030C6ED466684018CF /* MediaPlaybackEngine.swift in Sources */,
 				83B060A30EBD9A38EBEA1C4E /* MirrorReceiverEngine.swift in Sources */,
 				CAEA97FEA8BD34C4B216D640 /* MirrorTabView.swift in Sources */,
 				3B421927B09B81C4469284C6 /* SettingsView.swift in Sources */,
 				35DFB67FF1C70F9F8FD8F16E /* TVPlaybackEngine.swift in Sources */,
 				64A91E20D6AF0CDBD90636F4 /* TVTabView.swift in Sources */,
 				1C171D1ADF02B7C8D8BB5AD2 /* TopBarView.swift in Sources */,
+				62044D9BFCEEE6E0677A1094 /* VideoTabView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -486,7 +498,7 @@
 		};
 		42D89935198E9048F379A575 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_E4099C48-655B-4789-BAC2-75E1F5D6E25E" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_EF0CB26D-4AEB-4ABA-9436-F4A405E0AFD4" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -557,7 +569,7 @@
 		};
 		76C2029EBED8683FA581FAE9 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_E4099C48-655B-4789-BAC2-75E1F5D6E25E" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_EF0CB26D-4AEB-4ABA-9436-F4A405E0AFD4" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

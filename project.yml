@@ -55,6 +55,7 @@ targets:
       - sdk: ReplayKit.framework
       - sdk: WebKit.framework
       - sdk: AVFoundation.framework
+      - sdk: PhotosUI.framework
 
   DashCastBroadcastExtension:
     type: app-extension

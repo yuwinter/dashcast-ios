@@ -88,6 +88,26 @@ public enum MirrorQualityPreset: String, CaseIterable, Codable, Sendable, Identi
     }
 }
 
+/// CarPlay 驻车待机屏保主题
+public enum StandbyTheme: String, CaseIterable, Codable, Sendable, Identifiable {
+    /// 极简大字数字表盘（时间、秒、日期、星期、手机电量）
+    case digitalClock
+    /// 动态极光氛围时钟（翠绿/深海渐变呼吸光晕 + 大时钟）
+    case auroraClock
+    /// 经典 DashCast 车标待机界面
+    case classicEmblem
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .digitalClock: return "驻车大时钟"
+        case .auroraClock: return "极光氛围钟"
+        case .classicEmblem: return "经典车标"
+        }
+    }
+}
+
 /// 全局设置模型（与 App Group 共享，供主 App 与 BroadcastExtension 同步）
 public struct DashCastSettings: Codable, Equatable, Sendable {
     public static let minAudioVideoDelay: Double = -1.0
@@ -104,6 +124,9 @@ public struct DashCastSettings: Codable, Equatable, Sendable {
     public var restoreLastBrowserPage: Bool
     public var keepAliveInBackgroundDuringMirror: Bool
     public var frameCaptureFPS: Int
+    public var standbyTheme: StandbyTheme
+    public var dlnaEnabled: Bool
+    public var hideDeadM3UChannels: Bool
 
     public init(
         deviceName: String = DashCastSettings.generateDefaultDeviceName(),
@@ -115,7 +138,10 @@ public struct DashCastSettings: Codable, Equatable, Sendable {
         defaultUserAgentMode: BrowserUserAgentMode = .mobile,
         restoreLastBrowserPage: Bool = true,
         keepAliveInBackgroundDuringMirror: Bool = true,
-        frameCaptureFPS: Int = 15
+        frameCaptureFPS: Int = 15,
+        standbyTheme: StandbyTheme = .auroraClock,
+        dlnaEnabled: Bool = true,
+        hideDeadM3UChannels: Bool = false
     ) {
         self.deviceName = deviceName
         self.videoRenderMode = videoRenderMode
@@ -127,6 +153,28 @@ public struct DashCastSettings: Codable, Equatable, Sendable {
         self.restoreLastBrowserPage = restoreLastBrowserPage
         self.keepAliveInBackgroundDuringMirror = keepAliveInBackgroundDuringMirror
         self.frameCaptureFPS = min(max(frameCaptureFPS, 5), 30)
+        self.standbyTheme = standbyTheme
+        self.dlnaEnabled = dlnaEnabled
+        self.hideDeadM3UChannels = hideDeadM3UChannels
+    }
+
+    // 兼容旧版持久化数据解码（新增字段缺失时平滑使用默认值）
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.deviceName = try c.decodeIfPresent(String.self, forKey: .deviceName) ?? Self.generateDefaultDeviceName()
+        self.videoRenderMode = try c.decodeIfPresent(VideoRenderEngineMode.self, forKey: .videoRenderMode) ?? .metalCompatible
+        self.webProjectionMode = try c.decodeIfPresent(WebProjectionMode.self, forKey: .webProjectionMode) ?? .frameCapture
+        self.aspectMode = try c.decodeIfPresent(VideoAspectMode.self, forKey: .aspectMode) ?? .aspectFit
+        self.mirrorQuality = try c.decodeIfPresent(MirrorQualityPreset.self, forKey: .mirrorQuality) ?? .crisp1080p30
+        let rawSync = try c.decodeIfPresent(Double.self, forKey: .audioVideoSyncOffsetSeconds) ?? 0.0
+        self.audioVideoSyncOffsetSeconds = Self.clampSyncOffset(rawSync)
+        self.defaultUserAgentMode = try c.decodeIfPresent(BrowserUserAgentMode.self, forKey: .defaultUserAgentMode) ?? .mobile
+        self.restoreLastBrowserPage = try c.decodeIfPresent(Bool.self, forKey: .restoreLastBrowserPage) ?? true
+        self.keepAliveInBackgroundDuringMirror = try c.decodeIfPresent(Bool.self, forKey: .keepAliveInBackgroundDuringMirror) ?? true
+        self.frameCaptureFPS = min(max(try c.decodeIfPresent(Int.self, forKey: .frameCaptureFPS) ?? 15, 5), 30)
+        self.standbyTheme = try c.decodeIfPresent(StandbyTheme.self, forKey: .standbyTheme) ?? .auroraClock
+        self.dlnaEnabled = try c.decodeIfPresent(Bool.self, forKey: .dlnaEnabled) ?? true
+        self.hideDeadM3UChannels = try c.decodeIfPresent(Bool.self, forKey: .hideDeadM3UChannels) ?? false
     }
 
     public static func clampSyncOffset(_ seconds: Double) -> Double {

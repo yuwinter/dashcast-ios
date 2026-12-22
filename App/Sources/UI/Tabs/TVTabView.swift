@@ -52,15 +52,60 @@ struct TVTabView: View {
                 Spacer()
 
                 if model.tvSourceMode == .m3u {
-                    Button {
-                        showM3UImportSheet = true
-                    } label: {
-                        Label("导入 M3U", systemImage: "plus.circle.fill")
-                            .font(.system(size: 13.5, weight: .semibold))
-                            .foregroundStyle(DashCastTheme.emerald)
+                    HStack(spacing: 12) {
+                        if !model.m3uChannels.isEmpty {
+                            Button {
+                                if model.isProbingM3U {
+                                    model.cancelM3USpeedTest()
+                                } else {
+                                    model.startM3USpeedTest()
+                                }
+                            } label: {
+                                Label(model.isProbingM3U ? "停止测速" : "一键测速", systemImage: "bolt.horizontal.circle.fill")
+                                    .font(.system(size: 13.5, weight: .semibold))
+                                    .foregroundStyle(model.isProbingM3U ? .orange : DashCastTheme.browserBlue)
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        Button {
+                            showM3UImportSheet = true
+                        } label: {
+                            Label("导入 M3U", systemImage: "plus.circle.fill")
+                                .font(.system(size: 13.5, weight: .semibold))
+                                .foregroundStyle(DashCastTheme.emerald)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
+            }
+
+            if model.tvSourceMode == .m3u && !model.probeProgressText.isEmpty {
+                HStack(spacing: 8) {
+                    if model.isProbingM3U {
+                        ProgressView().scaleEffect(0.75).tint(DashCastTheme.emerald)
+                    }
+                    Text(model.probeProgressText)
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(DashCastTheme.textSecondary)
+                    Spacer()
+                    Toggle("隐藏失效", isOn: Binding(
+                        get: { model.settings.hideDeadM3UChannels },
+                        set: { value in model.updateSettings { $0.hideDeadM3UChannels = value } }
+                    ))
+                    .labelsHidden()
+                    .scaleEffect(0.8)
+                    .tint(DashCastTheme.emerald)
+                    Text("隐藏失效")
+                        .font(.system(size: 12))
+                        .foregroundStyle(DashCastTheme.textSecondary)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(DashCastTheme.innerSurface.opacity(0.75))
+                )
             }
 
             // 频道控制主卡片
@@ -212,7 +257,7 @@ private struct TVChannelPickerSheet: View {
     @State private var editingChannel: TVChannel?
 
     private var baseChannels: [TVChannel] {
-        model.tvSourceMode == .yangshipin ? model.yangshipinChannels : model.m3uChannels
+        model.tvSourceMode == .yangshipin ? model.yangshipinChannels : model.visibleM3UChannels
     }
 
     private var groupTitles: [String] {
@@ -298,6 +343,14 @@ private struct TVChannelPickerSheet: View {
                                                 } else if let pid = channel.yangshipinPID {
                                                     Text("· PID \(pid)")
                                                 }
+                                                if let probe = model.channelProbeResults[channel.id] {
+                                                    Text(probe.badgeText)
+                                                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                                        .foregroundStyle(probeColor(probe))
+                                                        .padding(.horizontal, 6)
+                                                        .padding(.vertical, 1)
+                                                        .background(Capsule().fill(probeColor(probe).opacity(0.16)))
+                                                }
                                             }
                                             .font(.system(size: 12))
                                             .foregroundStyle(DashCastTheme.textSecondary)
@@ -358,6 +411,13 @@ private struct TVChannelPickerSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private func probeColor(_ probe: ChannelProbeResult) -> Color {
+        guard probe.isReachable, let ms = probe.latencyMs else { return .red }
+        if ms < 300 { return DashCastTheme.emerald }
+        if ms < 1000 { return .orange }
+        return .yellow
     }
 }
 
@@ -423,6 +483,13 @@ private struct ChannelEditorSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private func probeColor(_ probe: ChannelProbeResult) -> Color {
+        guard probe.isReachable, let ms = probe.latencyMs else { return .red }
+        if ms < 300 { return DashCastTheme.emerald }
+        if ms < 1000 { return .orange }
+        return .yellow
     }
 }
 

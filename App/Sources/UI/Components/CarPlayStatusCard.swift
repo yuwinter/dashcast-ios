@@ -96,6 +96,8 @@ struct CarPlayStatusCard: View {
                 return "车机已就绪\(suffix)，随时可以开始投屏"
             case .tv(_, let name, _):
                 return "正在车机播放电视 · \(name)\(suffix)"
+            case .media(let title, let sourceLabel):
+                return "正在车机播放（\(sourceLabel)）· \(title)\(suffix)"
             case .browser(_, let title):
                 return "正在车机浏览网页 · \(title)\(suffix)"
             case .mirror:

@@ -4,6 +4,7 @@ import Foundation
 public enum CarPlayProjectionMode: Equatable, Sendable {
     case standby
     case tv(channelID: String, channelName: String, sourceMode: TVSourceMode)
+    case media(title: String, sourceLabel: String)
     case browser(urlString: String, title: String)
     case mirror
 }

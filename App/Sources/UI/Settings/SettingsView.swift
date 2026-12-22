@@ -11,7 +11,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("设备标识") {
+                Section("设备与驻车屏保") {
                     HStack {
                         Text("投屏名称")
                         Spacer()
@@ -22,6 +22,21 @@ struct SettingsView: View {
                                 model.updateSettings { $0.deviceName = deviceNameDraft }
                             }
                     }
+
+                    Picker("CarPlay 待机屏保", selection: Binding(
+                        get: { model.settings.standbyTheme },
+                        set: { value in model.updateSettings { $0.standbyTheme = value } }
+                    )) {
+                        ForEach(StandbyTheme.allCases) { theme in
+                            Text(theme.title).tag(theme)
+                        }
+                    }
+
+                    Toggle("开启 DLNA 局域网投屏接收", isOn: Binding(
+                        get: { model.settings.dlnaEnabled },
+                        set: { value in model.updateSettings { $0.dlnaEnabled = value } }
+                    ))
+                    .tint(DashCastTheme.emerald)
                 }
 
                 Section {
@@ -143,6 +158,7 @@ struct SettingsView: View {
                     LabeledContent("App Group", value: model.appGroupIdentifier)
                     LabeledContent("广播扩展 ID", value: model.broadcastExtensionBundleID)
                     LabeledContent("镜像本地通道", value: model.mirrorListenerStatus)
+                    LabeledContent("DLNA 接收服务", value: model.dlnaServerAddress)
                     LabeledContent("CarPlay 状态", value: model.sessionState.isCarPlayConnected ? "已连接" : "未连接")
                 }
             }

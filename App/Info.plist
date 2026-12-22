@@ -32,7 +32,11 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>DashCast 需要访问局域网以加载局域网 M3U 直播源或本地网页服务。</string>
+	<string>DashCast 需要访问局域网以开启 DLNA 投屏接收、访问 WebDAV/NAS 影音库及加载局域网 M3U 直播源。</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_http._tcp</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
