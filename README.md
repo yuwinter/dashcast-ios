@@ -13,6 +13,14 @@
 
 ---
 
+## 界面预览
+
+| 电视（央视频 / M3U） | 浏览器投屏 | 手机镜像 | 设置与音画同步 |
+| :---: | :---: | :---: | :---: |
+| <img src="./docs/screenshots/tv.png" width="210" alt="电视投屏" /> | <img src="./docs/screenshots/browser.png" width="210" alt="浏览器投屏" /> | <img src="./docs/screenshots/mirror.png" width="210" alt="手机镜像" /> | <img src="./docs/screenshots/settings.png" width="210" alt="设置与音画同步" /> |
+
+---
+
 ## 核心功能
 
 ### 1. 电视（央视频 + M3U 直播源）
