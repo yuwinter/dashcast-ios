@@ -37,8 +37,8 @@ struct DLNADMRServerTests {
           <s:Body>
             <u:SetAVTransportURI xmlns:u="urn:schemas-upnp-org:service:AVTransport:1">
               <InstanceID>0</InstanceID>
-              <CurrentURI>https://cdn.example.com/movie.mp4?token=abc&amp;uid=42</CurrentURI>
-              <CurrentURIMetaData>&lt;DIDL-Lite&gt;&lt;item&gt;&lt;dc:title&gt;流浪地球2&lt;/dc:title&gt;&lt;/item&gt;&lt;/DIDL-Lite&gt;</CurrentURIMetaData>
+              <u:CurrentURI>https://cdn.example.com/movie.mp4?token=abc&amp;uid=42</u:CurrentURI>
+              <u:CurrentURIMetaData>&lt;DIDL-Lite&gt;&lt;item&gt;&lt;dc:title&gt;流浪地球2&lt;/dc:title&gt;&lt;/item&gt;&lt;/DIDL-Lite&gt;</u:CurrentURIMetaData>
             </u:SetAVTransportURI>
           </s:Body>
         </s:Envelope>

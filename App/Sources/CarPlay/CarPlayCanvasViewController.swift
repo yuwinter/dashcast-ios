@@ -225,23 +225,23 @@ private final class CarPlayStandbyView: UIView {
     private func setupAuroraBackground() {
         auroraLayer.type = .radial
         auroraLayer.colors = [
-            UIColor(red: 0.06, green: 0.42, blue: 0.34, alpha: 0.55).cgColor,
-            UIColor(red: 0.04, green: 0.14, blue: 0.24, alpha: 0.75).cgColor,
+            UIColor(red: 0.06, green: 0.45, blue: 0.35, alpha: 0.52).cgColor,
+            UIColor(red: 0.04, green: 0.16, blue: 0.26, alpha: 0.78).cgColor,
             UIColor(red: 0.02, green: 0.04, blue: 0.07, alpha: 1.0).cgColor
         ]
-        auroraLayer.locations = [0.0, 0.5, 1.0]
-        auroraLayer.startPoint = CGPoint(x: 0.5, y: 0.35)
-        auroraLayer.endPoint = CGPoint(x: 1.05, y: 1.1)
+        auroraLayer.locations = [0.0, 0.48, 1.0]
+        auroraLayer.startPoint = CGPoint(x: 0.5, y: 0.42)
+        auroraLayer.endPoint = CGPoint(x: 1.15, y: 1.2)
         layer.addSublayer(auroraLayer)
 
-        let anim = CABasicAnimation(keyPath: "startPoint")
-        anim.fromValue = CGPoint(x: 0.35, y: 0.25)
-        anim.toValue = CGPoint(x: 0.65, y: 0.45)
-        anim.duration = 7.0
+        let anim = CABasicAnimation(keyPath: "locations")
+        anim.fromValue = [0.0, 0.38, 1.0]
+        anim.toValue = [0.0, 0.62, 1.0]
+        anim.duration = 6.0
         anim.autoreverses = true
         anim.repeatCount = .infinity
         anim.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        auroraLayer.add(anim, forKey: "auroraDrift")
+        auroraLayer.add(anim, forKey: "auroraBreath")
     }
 
     private func setupClockUI() {

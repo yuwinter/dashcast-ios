@@ -29,6 +29,7 @@ public final class MediaPlaybackEngine: NSObject {
     nonisolated(unsafe) private var displayLink: CADisplayLink?
     nonisolated(unsafe) private var timeObserver: Any?
     nonisolated(unsafe) private var endObserver: NSObjectProtocol?
+    nonisolated(unsafe) private var interruptionObserver: NSObjectProtocol?
     private var statusObservation: NSKeyValueObservation?
     private var pendingResumeSeconds: Double = 0
 
@@ -63,11 +64,14 @@ public final class MediaPlaybackEngine: NSObject {
                 )
             }
         }
+        installAudioInterruptionObserver()
     }
 
     deinit {
         displayLink?.invalidate()
+        if let timeObserver { player.removeTimeObserver(timeObserver) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        if let interruptionObserver { NotificationCenter.default.removeObserver(interruptionObserver) }
     }
 
     public func play(
@@ -146,7 +150,10 @@ public final class MediaPlaybackEngine: NSObject {
         }
 
         player.replaceCurrentItem(with: item)
-        applyPlaybackRateAndPlay()
+        // 若存在断点续播进度，等待 readyToPlay 完成精准 seek 后再起播，避免闪出 00:00 片头声音
+        if pendingResumeSeconds <= 2.0 {
+            applyPlaybackRateAndPlay()
+        }
         startDisplayLink()
     }
 
@@ -280,5 +287,28 @@ public final class MediaPlaybackEngine: NSObject {
             try session.setCategory(.playback, mode: .moviePlayback, options: [.allowBluetoothA2DP])
             try session.setActive(true)
         } catch {}
+    }
+
+    private func installAudioInterruptionObserver() {
+        interruptionObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: AVAudioSession.sharedInstance(),
+            queue: .main
+        ) { [weak self] notification in
+            guard let info = notification.userInfo,
+                  let typeValue = info[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let type = AVAudioSession.InterruptionType(rawValue: typeValue) else {
+                return
+            }
+            let optionsValue = (info[AVAudioSessionInterruptionOptionKey] as? UInt) ?? 0
+            let shouldResume = AVAudioSession.InterruptionOptions(rawValue: optionsValue).contains(.shouldResume)
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                if type == .ended && shouldResume && self.isPlaying {
+                    self.configureAudioSession()
+                    self.applyPlaybackRateAndPlay()
+                }
+            }
+        }
     }
 }

@@ -48,6 +48,20 @@ struct MediaAndWebDAVTests {
 
         let server = WebDAVServerConfig(name: "Alist", baseURLString: "192.168.1.10:5244/dav", username: "admin", password: "secret")
         #expect(server.authorizationHeaderValue == "Basic YWRtaW46c2VjcmV0")
+        #expect(server.normalizedBaseURL?.absoluteString == "http://192.168.1.10:5244/dav/")
+
+        // 交叉验证：无末尾斜杠的基础地址 + 相对路径 href 不会丢失 /dav 目录层级
+        let relativeXML = """
+        <?xml version="1.0" encoding="utf-8"?>
+        <d:multistatus xmlns:d="DAV:">
+          <d:response><d:href>/dav/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat></d:response>
+          <d:response><d:href>series/ep01.mkv</d:href><d:propstat><d:prop><d:getcontentlength>1024</d:getcontentlength></d:prop></d:propstat></d:response>
+        </d:multistatus>
+        """
+        let noSlashURL = URL(string: "http://192.168.1.10:5244/dav")!
+        let relEntries = WebDAVClient.parsePropfindXML(data: Data(relativeXML.utf8), requestURL: noSlashURL)
+        #expect(relEntries.count == 1)
+        #expect(relEntries[0].url.absoluteString == "http://192.168.1.10:5244/dav/series/ep01.mkv")
     }
 
     @Test("LocalMediaStore persists videos and resets resume progress near end of playback")

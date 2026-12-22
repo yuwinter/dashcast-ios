@@ -31,7 +31,7 @@ public struct WebDAVServerConfig: Identifiable, Codable, Equatable, Hashable, Se
 
     public var normalizedBaseURL: URL? {
         guard let url = URLNormalizer.normalize(baseURLString) else { return nil }
-        return url
+        return WebDAVClient.ensureDirectoryTrailingSlash(url)
     }
 }
 
@@ -127,13 +127,23 @@ public enum WebDAVClient {
         }
     }
 
+    public static func ensureDirectoryTrailingSlash(_ url: URL) -> URL {
+        guard !url.absoluteString.hasSuffix("/") else { return url }
+        var comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        if let path = comps?.path, !path.hasSuffix("/") {
+            comps?.path = path + "/"
+        }
+        return comps?.url ?? url
+    }
+
     /// 列出指定 WebDAV 目录下的子文件夹与可播放视频文件
     public static func listDirectory(
         url: URL,
         server: WebDAVServerConfig,
         session: URLSession = .shared
     ) async throws -> [WebDAVEntry] {
-        var request = URLRequest(url: url, timeoutInterval: 20)
+        let directoryURL = ensureDirectoryTrailingSlash(url)
+        var request = URLRequest(url: directoryURL, timeoutInterval: 20)
         request.httpMethod = "PROPFIND"
         request.setValue("1", forHTTPHeaderField: "Depth")
         request.setValue("application/xml; charset=utf-8", forHTTPHeaderField: "Content-Type")
@@ -160,12 +170,13 @@ public enum WebDAVClient {
             throw ClientError.httpError(http.statusCode)
         }
 
-        return parsePropfindXML(data: data, requestURL: url)
+        return parsePropfindXML(data: data, requestURL: directoryURL)
     }
 
     /// 解析 WebDAV PROPFIND 多状态 XML（兼容 D: / d: / 无前缀命名空间）
     public static func parsePropfindXML(data: Data, requestURL: URL) -> [WebDAVEntry] {
-        let delegate = PropfindXMLParserDelegate(requestURL: requestURL)
+        let dirURL = ensureDirectoryTrailingSlash(requestURL)
+        let delegate = PropfindXMLParserDelegate(requestURL: dirURL)
         let parser = XMLParser(data: data)
         parser.delegate = delegate
         parser.parse()

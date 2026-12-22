@@ -80,6 +80,7 @@ public final class AppModel {
     private weak var interactiveBrowserHost: UIView?
     private var speedTestTask: Task<Void, Never>?
     private var lastSavedProgressTimestamp: CFAbsoluteTime = 0
+    private var appLifecycleObservers: [NSObjectProtocol] = []
 
     private init() {
         let info = Bundle.main.infoDictionary
@@ -134,6 +135,7 @@ public final class AppModel {
         if settings.dlnaEnabled {
             startDLNAServer()
         }
+        installBackgroundDLNAKeepAliveObservers()
     }
 
     // MARK: - Scene Attachment
@@ -236,8 +238,13 @@ public final class AppModel {
         }
     }
 
+    private var excludedDeadM3UIDs: Set<String> {
+        guard settings.hideDeadM3UChannels, tvSourceMode == .m3u else { return [] }
+        return Set(channelProbeResults.values.filter { !$0.isReachable }.map(\.channelID))
+    }
+
     public func previousTVChannel(autoPlay: Bool = true) {
-        guard channelStore.previousChannel() != nil else { return }
+        guard channelStore.previousChannel(excludingIDs: excludedDeadM3UIDs) != nil else { return }
         refreshCatalogSnapshots()
         if autoPlay {
             playCurrentTVChannel()
@@ -245,7 +252,7 @@ public final class AppModel {
     }
 
     public func nextTVChannel(autoPlay: Bool = true) {
-        guard channelStore.nextChannel() != nil else { return }
+        guard channelStore.nextChannel(excludingIDs: excludedDeadM3UIDs) != nil else { return }
         refreshCatalogSnapshots()
         if autoPlay {
             playCurrentTVChannel()
@@ -715,9 +722,13 @@ public final class AppModel {
 
         mediaEngine.onProgressChanged = { [weak self] mediaKey, position, duration, playing in
             guard let self else { return }
+            let playingChanged = (self.mediaIsPlaying != playing)
             self.mediaPositionSeconds = position
             self.mediaDurationSeconds = duration
             self.mediaIsPlaying = playing
+            if playingChanged {
+                self.onCarPlayProjectionChanged?(self.sessionState.projectionMode)
+            }
 
             // 同步进度回 DLNA 服务端，确保推送端 App 进度条准确
             self.dlnaServer.updateSnapshot {
@@ -746,9 +757,11 @@ public final class AppModel {
                 case .play:
                     self.mediaEngine.resume()
                     self.mediaIsPlaying = self.mediaEngine.isPlaying
+                    self.onCarPlayProjectionChanged?(self.sessionState.projectionMode)
                 case .pause:
                     self.mediaEngine.pause()
                     self.mediaIsPlaying = false
+                    self.onCarPlayProjectionChanged?(self.sessionState.projectionMode)
                 case .stop:
                     self.returnToStandby()
                 case .seek(let seconds):
@@ -910,5 +923,36 @@ public final class AppModel {
         m3uSubscriptions = channelStore.subscriptions
         currentTVChannel = channelStore.currentChannel
         favoriteChannelIDs = channelStore.favoriteChannelIDs
+    }
+
+    /// 当用户开启了 DLNA 接收端并切去同一手机上的 B站/爱奇艺/网盘选片投屏时，
+    /// 自动维持轻量级 .mixWithOthers 静音后台会话（不打断第三方 App 声音），防止系统挂起 DLNA 端口导致搜不到设备。
+    private func installBackgroundDLNAKeepAliveObservers() {
+        let bgObs = NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let hasActiveAudio = self.sessionState.isTVPlaying || self.mediaIsPlaying
+                if self.settings.dlnaEnabled && self.dlnaIsRunning && !hasActiveAudio {
+                    self.keepAliveManager.start()
+                }
+            }
+        }
+        let fgObs = NotificationCenter.default.addObserver(
+            forName: UIApplication.willEnterForegroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                if self.sessionState.projectionMode != .mirror {
+                    self.keepAliveManager.stop()
+                }
+            }
+        }
+        appLifecycleObservers = [bgObs, fgObs]
     }
 }

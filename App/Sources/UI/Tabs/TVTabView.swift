@@ -190,7 +190,7 @@ struct TVTabView: View {
     }
 
     private var activeChannelList: [TVChannel] {
-        model.tvSourceMode == .yangshipin ? model.yangshipinChannels : model.m3uChannels
+        model.tvSourceMode == .yangshipin ? model.yangshipinChannels : model.visibleM3UChannels
     }
 
     private var isCurrentTVPlaying: Bool {

@@ -124,10 +124,10 @@ public final class ChannelCatalogStore: @unchecked Sendable {
         }
     }
 
-    /// 切换到下一个台（循环）
+    /// 切换到下一个台（循环，支持跳过已探测失效的频道）
     @discardableResult
-    public func nextChannel() -> TVChannel? {
-        let list = activeChannels
+    public func nextChannel(excludingIDs: Set<String> = []) -> TVChannel? {
+        let list = activeChannels.filter { !excludingIDs.contains($0.id) }
         guard !list.isEmpty else { return nil }
         guard let current = currentChannel,
               let idx = list.firstIndex(where: { $0.id == current.id }) else {
@@ -140,10 +140,10 @@ public final class ChannelCatalogStore: @unchecked Sendable {
         return next
     }
 
-    /// 切换到上一个台（循环）
+    /// 切换到上一个台（循环，支持跳过已探测失效的频道）
     @discardableResult
-    public func previousChannel() -> TVChannel? {
-        let list = activeChannels
+    public func previousChannel(excludingIDs: Set<String> = []) -> TVChannel? {
+        let list = activeChannels.filter { !excludingIDs.contains($0.id) }
         guard !list.isEmpty else { return nil }
         guard let current = currentChannel,
               let idx = list.firstIndex(where: { $0.id == current.id }) else {

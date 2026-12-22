@@ -90,6 +90,7 @@ public final class DLNADMRServer: @unchecked Sendable {
     public private(set) var boundPort: UInt16 = 0
     public private(set) var advertiseIP: String = "127.0.0.1"
 
+    nonisolated(unsafe) private var notifyTimer: DispatchSourceTimer?
     private let httpQueue = DispatchQueue(label: "com.dashcast.dlna.http", qos: .userInitiated, attributes: .concurrent)
     private let acceptQueue = DispatchQueue(label: "com.dashcast.dlna.accept", qos: .userInitiated)
     private let ssdpQueue = DispatchQueue(label: "com.dashcast.dlna.ssdp", qos: .utility)
@@ -179,6 +180,8 @@ public final class DLNADMRServer: @unchecked Sendable {
     }
 
     public func stop() {
+        notifyTimer?.cancel()
+        notifyTimer = nil
         let (hfd, sfd) = lock.withLock { () -> (Int32, Int32) in
             isRunning = false
             let h = httpListenFD
@@ -311,7 +314,14 @@ public final class DLNADMRServer: @unchecked Sendable {
                 headers[k] = v
             }
         }
-        let body = String(data: data[headerEnd.upperBound...], encoding: .utf8) ?? ""
+        let rawBodySlice: Data
+        if let lenStr = headers["content-length"], let contentLen = Int(lenStr), contentLen >= 0 {
+            let endIdx = min(data.endIndex, headerEnd.upperBound + contentLen)
+            rawBodySlice = data[headerEnd.upperBound..<endIdx]
+        } else {
+            rawBodySlice = data[headerEnd.upperBound...]
+        }
+        let body = String(data: rawBodySlice, encoding: .utf8) ?? ""
         return ParsedHTTPRequest(method: method, path: path, headers: headers, body: body)
     }
 
@@ -483,8 +493,17 @@ public final class DLNADMRServer: @unchecked Sendable {
         lock.withLock { ssdpFD = fd }
 
         ssdpQueue.async { [weak self] in
+            self?.sendSSDPNotifyAlive(fd: fd, httpPort: port)
             self?.ssdpListenLoop(fd: fd, httpPort: port)
         }
+
+        let timer = DispatchSource.makeTimerSource(queue: ssdpQueue)
+        timer.schedule(deadline: .now() + 15.0, repeating: 15.0)
+        timer.setEventHandler { [weak self] in
+            self?.sendSSDPNotifyAlive(fd: fd, httpPort: port)
+        }
+        timer.resume()
+        notifyTimer = timer
     }
 
     private func ssdpListenLoop(fd: Int32, httpPort: UInt16) {
@@ -511,7 +530,7 @@ public final class DLNADMRServer: @unchecked Sendable {
             lock.withLock { advertiseIP = ip }
             let location = "http://\(ip):\(httpPort)/description.xml"
 
-            let targets = [
+            let allTargets = [
                 "upnp:rootdevice",
                 udn,
                 "urn:schemas-upnp-org:device:MediaRenderer:1",
@@ -519,7 +538,17 @@ public final class DLNADMRServer: @unchecked Sendable {
                 "urn:schemas-upnp-org:service:RenderingControl:1"
             ]
 
-            for st in targets {
+            let requestedST = Self.extractHeader("st", from: message) ?? "ssdp:all"
+            let responseTargets: [String]
+            if requestedST.caseInsensitiveCompare("ssdp:all") == .orderedSame {
+                responseTargets = allTargets
+            } else if let matched = allTargets.first(where: { $0.caseInsensitiveCompare(requestedST) == .orderedSame }) {
+                responseTargets = [matched]
+            } else {
+                continue
+            }
+
+            for st in responseTargets {
                 let response = makeSSDPResponse(location: location, searchTarget: st)
                 let bytes = Array(response.utf8)
                 bytes.withUnsafeBytes { raw in
@@ -531,6 +560,62 @@ public final class DLNADMRServer: @unchecked Sendable {
                 }
             }
         }
+    }
+
+    private func sendSSDPNotifyAlive(fd: Int32, httpPort: UInt16) {
+        guard lock.withLock({ isRunning }) else { return }
+        let ip = NetworkInterfaceHelper.localIPv4Address()
+        lock.withLock { advertiseIP = ip }
+        let location = "http://\(ip):\(httpPort)/description.xml"
+
+        var multicastAddr = sockaddr_in()
+        multicastAddr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        multicastAddr.sin_family = sa_family_t(AF_INET)
+        multicastAddr.sin_port = UInt16(1900).bigEndian
+        inet_pton(AF_INET, "239.255.255.250", &multicastAddr.sin_addr)
+
+        let targets = [
+            "upnp:rootdevice",
+            udn,
+            "urn:schemas-upnp-org:device:MediaRenderer:1",
+            "urn:schemas-upnp-org:service:AVTransport:1"
+        ]
+
+        for nt in targets {
+            let usn = (nt == udn) ? udn : "\(udn)::\(nt)"
+            let packet = [
+                "NOTIFY * HTTP/1.1",
+                "HOST: 239.255.255.250:1900",
+                "CACHE-CONTROL: max-age=1800",
+                "LOCATION: \(location)",
+                "NT: \(nt)",
+                "NTS: ssdp:alive",
+                "SERVER: iOS/18.0 UPnP/1.0 DashCast/1.0",
+                "USN: \(usn)",
+                "", ""
+            ].joined(separator: "\r\n")
+
+            let bytes = Array(packet.utf8)
+            bytes.withUnsafeBytes { raw in
+                withUnsafePointer(to: &multicastAddr) { addrPtr in
+                    addrPtr.withMemoryRebound(to: sockaddr.self, capacity: 1) { sockPtr in
+                        _ = Darwin.sendto(fd, raw.baseAddress, bytes.count, 0, sockPtr, socklen_t(MemoryLayout<sockaddr_in>.size))
+                    }
+                }
+            }
+        }
+    }
+
+    private static func extractHeader(_ name: String, from rawMessage: String) -> String? {
+        for line in rawMessage.components(separatedBy: "\r\n") {
+            if let colon = line.firstIndex(of: ":") {
+                let k = line[..<colon].trimmingCharacters(in: .whitespaces).lowercased()
+                if k == name.lowercased() {
+                    return line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+                }
+            }
+        }
+        return nil
     }
 
     private func makeSSDPResponse(location: String, searchTarget: String) -> String {
@@ -627,9 +712,16 @@ public final class DLNADMRServer: @unchecked Sendable {
         }
     }
 
+    /// 提取 XML 标签内容，兼容带命名空间前缀的标签（如 `<u:CurrentURI>`、`<ns0:Target>`、`<dc:title>`）
     public static func extractXMLTag(_ tagName: String, from xml: String) -> String? {
-        let escapedTag = NSRegularExpression.escapedPattern(for: tagName)
-        let pattern = "<\(escapedTag)(?:\\s[^>]*)?>([\\s\\S]*?)</\(escapedTag)>"
+        let localName: String
+        if let colon = tagName.lastIndex(of: ":") {
+            localName = String(tagName[tagName.index(after: colon)...])
+        } else {
+            localName = tagName
+        }
+        let escapedTag = NSRegularExpression.escapedPattern(for: localName)
+        let pattern = "<(?:[a-zA-Z0-9_-]+:)?\(escapedTag)(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[a-zA-Z0-9_-]+:)?\(escapedTag)>"
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
         let ns = xml as NSString
         guard let match = regex.firstMatch(in: xml, range: NSRange(location: 0, length: ns.length)),

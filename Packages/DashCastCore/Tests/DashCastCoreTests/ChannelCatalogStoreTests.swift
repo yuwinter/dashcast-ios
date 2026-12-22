@@ -31,6 +31,14 @@ struct ChannelCatalogStoreTests {
 
         let wrappedNext = store.nextChannel()
         #expect(wrappedNext?.id == first.id)
+
+        // 交叉验证：跳过已标记失效的频道 ID
+        let secondID = store.yangshipinChannels[1].id
+        let thirdID = store.yangshipinChannels[2].id
+        let skippedNext = store.nextChannel(excludingIDs: [secondID])
+        #expect(skippedNext?.id == thirdID)
+        let skippedPrev = store.previousChannel(excludingIDs: [secondID])
+        #expect(skippedPrev?.id == first.id)
     }
 
     @Test("Importing M3U populates channels, subscriptions, and supports persistence")
